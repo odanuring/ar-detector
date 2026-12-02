@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AR Detektor Kebakaran</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <h1>Belajar Detektor Kebakaran dengan AR</h1>
+  <p>Media pembelajaran ini mengenalkan 5 jenis detektor kebakaran dalam bentuk 3D. Scan QR code pada tiap detektor, lalu lihat modelnya dan pelajari nama, fungsi, cara kerja, dan contoh lokasi pemasangannya.</p>
+
+  <button class="btn" id="scanBtn">Scan QR sekarang</button>
+  <video id="video" playsinline hidden></video>
+  <canvas id="canvas" hidden></canvas>
+  <p id="status" class="muted"></p>
+
+  <h2>Atau pilih langsung</h2>
+  <ul class="list" id="list"></ul>
+</div>
+
+<script src="data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+// Daftar menu
+const list = document.getElementById("list");
+DETECTORS.forEach(d => {
+  const li = document.createElement("li");
+  const a = document.createElement("a");
+  a.href = "detector.html?id=" + d.id;
+  a.textContent = d.nama;
+  li.appendChild(a);
+  list.appendChild(li);
+});
+
+// Scanner QR di dalam web
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d", { willReadFrequently: true });
+const statusEl = document.getElementById("status");
+
+document.getElementById("scanBtn").addEventListener("click", async () => {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+    video.srcObject = stream;
+    video.hidden = false;
+    await video.play();
+    statusEl.textContent = "Arahkan kamera ke QR code...";
+    requestAnimationFrame(tick);
+  } catch (e) {
+    statusEl.textContent = "Kamera tidak bisa dibuka. Izinkan akses kamera, dan pastikan web dibuka lewat https.";
+  }
+});
+
+function tick() {
+  if (video.readyState === video.HAVE_ENOUGH_DATA) {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const code = jsQR(img.data, img.width, img.height);
+    if (code && code.data) {
+      video.srcObject.getTracks().forEach(t => t.stop());
+      window.location.href = code.data; // buka halaman detector dari isi QR
+      return;
+    }
+  }
+  requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

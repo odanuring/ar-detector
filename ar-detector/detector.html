@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detektor</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <a href="index.html" class="muted">&larr; Kembali ke menu</a>
+  <h1 id="nama"></h1>
+
+  <model-viewer id="mv" ar ar-modes="webxr scene-viewer quick-look"
+    camera-controls auto-rotate shadow-intensity="1" alt="Model 3D detektor"></model-viewer>
+  <div id="err">Model 3D belum ditemukan. Cek nama file di folder <b>models/</b>.</div>
+
+  <div class="info">
+    <section><h2>Fungsi</h2><p id="fungsi"></p></section>
+    <section><h2>Cara kerja</h2><p id="cara"></p></section>
+    <section><h2>Contoh lokasi pemasangan</h2><p id="lokasi"></p></section>
+  </div>
+
+  <div class="nav" id="nav"></div>
+</div>
+
+<script src="data.js"></script>
+<script>
+const id = Number(new URLSearchParams(location.search).get("id")) || 1;
+const d = DETECTORS.find(x => x.id === id) || DETECTORS[0];
+
+document.title = d.nama;
+document.getElementById("nama").textContent = d.nama;
+document.getElementById("fungsi").textContent = d.fungsi;
+document.getElementById("cara").textContent = d.cara;
+document.getElementById("lokasi").textContent = d.lokasi;
+
+const mv = document.getElementById("mv");
+mv.src = d.model;
+mv.addEventListener("error", () => {
+  document.getElementById("err").style.display = "block";
+});
+
+// Tombol sebelumnya / berikutnya
+const nav = document.getElementById("nav");
+const prev = DETECTORS.find(x => x.id === d.id - 1);
+const next = DETECTORS.find(x => x.id === d.id + 1);
+function link(item, label) {
+  const a = document.createElement("a");
+  a.className = "btn alt";
+  a.textContent = label;
+  if (item) a.href = "detector.html?id=" + item.id; else a.style.visibility = "hidden";
+  return a;
+}
+nav.appendChild(link(prev, "Sebelumnya"));
+nav.appendChild(link(next, "Berikutnya"));
+</script>
+</body>
+</html>

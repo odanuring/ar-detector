@@ -1,0 +1,2 @@
+Taruh 5 file model 3D (.glb) di folder ini dengan nama persis:
+smoke.glb, heat.glb, flame.glb, gas.glb, beam.glb

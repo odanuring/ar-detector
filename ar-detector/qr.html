@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generator QR Detektor</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:16px}
+  .qrcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+  .qrcard img,.qrcard canvas{max-width:100%;height:auto}
+  .qrbox{display:flex;justify-content:center;margin-bottom:8px}
+  input{width:100%;padding:10px;font-size:1rem;border:1px solid var(--line);border-radius:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Generator QR Detektor</h1>
+  <p>Isi alamat web kamu (setelah di-deploy), tanpa nama file di belakangnya. Contoh: <b>https://usernamekamu.github.io/ar-detector</b></p>
+  <input id="base" placeholder="https://usernamekamu.github.io/ar-detector">
+  <p></p>
+  <button class="btn" id="go">Buat 5 QR</button>
+  <div class="grid" id="grid"></div>
+</div>
+
+<script src="data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+document.getElementById("go").addEventListener("click", () => {
+  const base = document.getElementById("base").value.trim().replace(/\/+$/, "");
+  if (!base.startsWith("https://")) { alert("Alamat harus diawali https://"); return; }
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  DETECTORS.forEach(d => {
+    const url = base + "/detector.html?id=" + d.id;
+    const card = document.createElement("div");
+    card.className = "qrcard";
+    const box = document.createElement("div");
+    box.className = "qrbox";
+    card.appendChild(box);
+    const title = document.createElement("p");
+    title.textContent = "QR " + d.id + ": " + d.nama;
+    card.appendChild(title);
+    const dl = document.createElement("a");
+    dl.className = "btn alt";
+    dl.textContent = "Download";
+    dl.download = "qr" + d.id + ".png";
+    card.appendChild(dl);
+    grid.appendChild(card);
+    new QRCode(box, { text: url, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
+    setTimeout(() => {
+      const c = box.querySelector("canvas");
+      if (c) dl.href = c.toDataURL("image/png");
+    }, 100);
+  });
+});
+</script>
+</body>
+</html>
